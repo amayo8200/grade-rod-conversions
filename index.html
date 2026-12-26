@@ -133,12 +133,11 @@
           <div class="sm:col-span-5 relative">
             <input
               id="rodInput"
-              type="number"
-              step="0.01"
-              min="0"
-              max="99.99"
+              type="text"
               value="4.67"
               inputmode="decimal"
+              autocomplete="off"
+              spellcheck="false"
               aria-label="Enter grade rod reading in decimal feet"
               class="w-full rounded-xl border-2 border-amber-500/70 bg-slate-950 px-4 py-3 pr-10 text-2xl sm:text-3xl font-black tabular-nums text-white focus:border-amber-400 focus:outline-none"
             />
@@ -666,10 +665,8 @@
         });
       }
 
-      function setReading(val) {
+      function renderReading(val) {
         const clamped = Math.max(0, Math.min(99.99, Number(val) || 0));
-        const formatted = clamped.toFixed(2);
-        rodInput.value = formatted;
 
         readoutEighth.textContent = formatFeetInches(clamped, 8);
         readoutSixteenth.textContent = formatFeetInches(clamped, 16);
@@ -684,11 +681,29 @@
         updateHighlights(clamped);
       }
 
+      function setReading(val) {
+        const clamped = Math.max(0, Math.min(99.99, Number(val) || 0));
+        rodInput.value = clamped.toFixed(2);
+        renderReading(clamped);
+      }
+
       // -----------------------------------------------------------------------
       // 6. Event Listeners
       // -----------------------------------------------------------------------
       rodInput.addEventListener('input', () => {
-        setReading(rodInput.value);
+        const value = rodInput.value.trim();
+        if (/^\d*\.?\d+$/.test(value)) {
+          renderReading(value);
+        }
+      });
+
+      rodInput.addEventListener('blur', () => {
+        const value = rodInput.value.trim();
+        if (value === '' || !/^\d*\.?\d+$/.test(value)) {
+          setReading(0);
+        } else {
+          setReading(value);
+        }
       });
 
       clearBtn.addEventListener('click', () => {

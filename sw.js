@@ -1,4 +1,4 @@
-const CACHE = 'grade-rod-v2';
+const CACHE = 'grade-rod-v3';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
